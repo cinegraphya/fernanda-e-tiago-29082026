@@ -318,6 +318,162 @@ details.acc[open] .ep-item:nth-child(4){-webkit-animation-delay:.21s;animation-d
 }
 #skip-intro.visible{opacity:1;pointer-events:all;}
 #skip-intro:hover{background:rgba(229,9,20,.75);border-color:transparent;}
+
+/* ══════════════════════════════════════════════════════════════════
+   GALERIA — álbuns de fotos ao vivo (WedUploader) em popup + visualizador
+   ══════════════════════════════════════════════════════════════════ */
+.gal-cover-ph svg{width:24px;height:24px;opacity:.28;}
+.ep-item[data-gal] .ep-thumb-img{opacity:0;-webkit-transition:opacity .5s ease;transition:opacity .5s ease;}
+.ep-item[data-gal] .ep-thumb-img.ok{opacity:1;}
+
+/* Camada 1: popup da galeria (fundo opaco) */
+.gal-modal{
+  position:fixed;top:0;left:0;right:0;bottom:0;width:100%;height:100%;
+  z-index:9000;
+  background:rgba(0,0,0,.78);
+  -webkit-backdrop-filter:blur(8px);backdrop-filter:blur(8px);
+  display:-webkit-flex;display:flex;
+  -webkit-align-items:center;align-items:center;
+  -webkit-justify-content:center;justify-content:center;
+  opacity:0;pointer-events:none;visibility:hidden;
+  -webkit-transition:opacity .28s ease,visibility 0s linear .28s;
+  transition:opacity .28s ease,visibility 0s linear .28s;
+}
+.gal-modal.open{opacity:1;pointer-events:all;visibility:visible;-webkit-transition:opacity .28s ease;transition:opacity .28s ease;}
+.gal-panel{
+  position:relative;
+  width:min(1280px,92vw);height:88vh;height:88dvh;
+  background:#0b0b0b;
+  border:1px solid rgba(255,255,255,.08);border-radius:6px;
+  box-shadow:0 30px 90px rgba(0,0,0,.75);
+  display:-webkit-flex;display:flex;
+  -webkit-flex-direction:column;flex-direction:column;
+  overflow:hidden;
+  opacity:0;
+  -webkit-transform:scale(.94) translateY(24px);transform:scale(.94) translateY(24px);
+  -webkit-transition:opacity .38s ease .05s,-webkit-transform .38s cubic-bezier(.22,.68,0,1.15) .05s;
+  transition:opacity .38s ease .05s,transform .38s cubic-bezier(.22,.68,0,1.15) .05s;
+}
+.gal-modal.open .gal-panel{opacity:1;-webkit-transform:none;transform:none;}
+.gal-modal.dim .gal-panel{-webkit-filter:brightness(.35);filter:brightness(.35);}
+.gal-head{
+  -webkit-flex-shrink:0;flex-shrink:0;
+  display:-webkit-flex;display:flex;
+  -webkit-align-items:center;align-items:center;
+  gap:16px;padding:18px clamp(16px,2.6vw,32px) 14px;
+  border-bottom:1px solid rgba(255,255,255,.07);
+  background:linear-gradient(to bottom,#141414,#0b0b0b);
+}
+.gal-head-txt{-webkit-flex:1;flex:1;min-width:0;}
+.gal-kicker{font-family:'Nunito',sans-serif;font-size:clamp(10px,1.1vw,12px);font-weight:500;letter-spacing:.22em;text-transform:uppercase;color:var(--gold);margin-bottom:4px;}
+.gal-kicker .amp-sm{color:var(--red);}
+.gal-title{font-family:'Bebas Neue',Helvetica,sans-serif;font-size:clamp(28px,3.6vw,44px);line-height:1;letter-spacing:.03em;color:#fff;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;}
+.gal-count{font-family:'Nunito',sans-serif;font-size:12px;color:rgba(255,255,255,.4);letter-spacing:.06em;margin-top:6px;}
+.gal-close,.gv-close{
+  background:none;border:none;color:rgba(255,255,255,.8);
+  font-size:28px;line-height:1;cursor:pointer;padding:8px;-webkit-flex-shrink:0;flex-shrink:0;
+  -webkit-transition:color .15s,-webkit-transform .15s;transition:color .15s,transform .15s;
+  touch-action:manipulation;-webkit-tap-highlight-color:transparent;
+}
+.gal-close:hover,.gal-close:focus,.gv-close:hover,.gv-close:focus{color:#fff;-webkit-transform:scale(1.15);transform:scale(1.15);}
+.gal-body{
+  position:relative;-webkit-flex:1;flex:1;min-height:0;
+  overflow-y:auto;-webkit-overflow-scrolling:touch;overscroll-behavior:contain;
+  padding:14px clamp(12px,2.2vw,28px) 28px;
+  scrollbar-width:thin;scrollbar-color:rgba(255,255,255,.18) transparent;
+}
+.gal-body::-webkit-scrollbar{width:8px;}
+.gal-body::-webkit-scrollbar-thumb{background:rgba(255,255,255,.16);border-radius:4px;}
+
+/* Mosaico justificado (ordem preservada, linhas de altura igual) */
+.gal-grid{--row:210px;display:-webkit-flex;display:flex;-webkit-flex-wrap:wrap;flex-wrap:wrap;gap:6px;}
+.gal-grid::after{content:'';-webkit-flex-grow:999999;flex-grow:999999;}
+.gal-it{
+  position:relative;display:block;padding:0;margin:0;border:none;cursor:pointer;
+  background:#161616;border-radius:2px;overflow:hidden;
+  -webkit-tap-highlight-color:transparent;touch-action:manipulation;
+  opacity:0;-webkit-animation:cascIn .35s ease both;animation:cascIn .35s ease both;
+}
+.gal-it i{display:block;}
+.gal-it img{
+  position:absolute;top:0;left:0;width:100%;height:100%;object-fit:cover;
+  opacity:0;-webkit-transition:opacity .45s ease,-webkit-transform .4s ease;transition:opacity .45s ease,transform .4s ease;
+}
+.gal-it img.ok{opacity:1;}
+.gal-it::after{content:'';position:absolute;inset:0;background:rgba(0,0,0,0);-webkit-transition:background .2s;transition:background .2s;pointer-events:none;}
+.gal-it:hover img,.gal-it:focus img{-webkit-transform:scale(1.04);transform:scale(1.04);}
+.gal-it:hover::after{background:rgba(0,0,0,.12);}
+.gal-it:focus{outline:3px solid var(--red);outline-offset:-3px;}
+
+.gal-state{
+  display:none;
+  -webkit-flex-direction:column;flex-direction:column;
+  -webkit-align-items:center;align-items:center;
+  -webkit-justify-content:center;justify-content:center;
+  gap:14px;text-align:center;min-height:100%;padding:40px 20px;
+}
+.gal-state.show{display:-webkit-flex;display:flex;}
+.gal-state-title{font-family:'Bebas Neue',sans-serif;font-size:22px;letter-spacing:.12em;color:#fff;}
+.gal-state-text{font-family:'Nunito',sans-serif;font-size:14px;color:rgba(255,255,255,.5);line-height:1.6;max-width:380px;}
+.gal-btn{
+  margin-top:6px;background:var(--red);color:#fff;border:none;border-radius:4px;cursor:pointer;
+  font-family:'Nunito',sans-serif;font-size:13px;font-weight:600;letter-spacing:.14em;text-transform:uppercase;
+  padding:11px 22px;text-decoration:none;display:inline-block;
+}
+.gal-btn:hover,.gal-btn:focus{background:#f6121d;}
+
+/* Camada 2: foto em tela cheia */
+.gv{
+  position:fixed;top:0;left:0;right:0;bottom:0;width:100%;height:100%;
+  z-index:9500;
+  background:rgba(0,0,0,.9);
+  -webkit-backdrop-filter:blur(4px);backdrop-filter:blur(4px);
+  opacity:0;pointer-events:none;visibility:hidden;
+  -webkit-transition:opacity .25s ease,visibility 0s linear .25s;
+  transition:opacity .25s ease,visibility 0s linear .25s;
+  -webkit-user-select:none;user-select:none;touch-action:pan-y pinch-zoom;
+}
+.gv.open{opacity:1;pointer-events:all;visibility:visible;-webkit-transition:opacity .25s ease;transition:opacity .25s ease;}
+.gv-stage{position:absolute;inset:0;display:-webkit-flex;display:flex;-webkit-align-items:center;align-items:center;-webkit-justify-content:center;justify-content:center;padding:var(--nav-h) 0 46px;}
+.gv-img{
+  max-width:100%;max-height:100%;object-fit:contain;display:block;
+  opacity:0;-webkit-transform:scale(.97);transform:scale(.97);
+  -webkit-transition:opacity .35s ease,-webkit-transform .35s ease;transition:opacity .35s ease,transform .35s ease;
+  box-shadow:0 20px 60px rgba(0,0,0,.6);
+}
+.gv-img.ok{opacity:1;-webkit-transform:none;transform:none;}
+.gv-bar{
+  position:absolute;top:0;left:0;right:0;height:var(--nav-h);z-index:3;
+  display:-webkit-flex;display:flex;-webkit-align-items:center;align-items:center;
+  -webkit-justify-content:space-between;justify-content:space-between;
+  padding:0 4%;background:linear-gradient(to bottom,rgba(0,0,0,.7),transparent);
+}
+.gv-info{font-family:'Nunito',sans-serif;font-size:13px;letter-spacing:.12em;color:rgba(255,255,255,.6);}
+.gv-info b{font-family:'Bebas Neue',sans-serif;font-weight:400;font-size:20px;letter-spacing:.1em;color:#fff;margin-right:12px;}
+.gv-nav{
+  position:absolute;top:50%;z-index:3;
+  -webkit-transform:translateY(-50%);transform:translateY(-50%);
+  width:56px;height:96px;border:none;cursor:pointer;
+  background:rgba(0,0,0,.25);color:rgba(255,255,255,.8);
+  font-family:'Nunito',sans-serif;font-size:42px;font-weight:200;line-height:1;
+  -webkit-transition:background .15s,color .15s;transition:background .15s,color .15s;
+  touch-action:manipulation;-webkit-tap-highlight-color:transparent;
+}
+.gv-nav:hover,.gv-nav:focus{background:rgba(229,9,20,.75);color:#fff;}
+.gv-prev{left:0;border-radius:0 4px 4px 0;}
+.gv-next{right:0;border-radius:4px 0 0 4px;}
+.gv-nav[disabled]{opacity:0;pointer-events:none;}
+.gv .spinner{position:absolute;top:50%;left:50%;margin:-21px 0 0 -21px;z-index:1;opacity:0;-webkit-transition:opacity .2s;transition:opacity .2s;}
+.gv.loading .spinner{opacity:1;}
+.gv-caption{position:absolute;bottom:14px;left:0;right:0;text-align:center;font-family:'Nunito',sans-serif;font-size:12px;letter-spacing:.14em;color:rgba(255,255,255,.4);z-index:3;}
+
+@media(max-width:900px),(max-height:520px){
+  .gal-panel{width:100vw;height:100vh;height:100dvh;border-radius:0;border:none;}
+  .gal-grid{--row:130px;gap:4px;}
+  .gal-head{padding:12px 16px 10px;}
+  .gv-nav{width:44px;height:72px;font-size:32px;background:rgba(0,0,0,.15);}
+}
+@media(min-width:1920px){.gal-grid{--row:280px;}}
 </style>
 </head>
 <body>
@@ -457,6 +613,56 @@ details.acc[open] .ep-item:nth-child(4){-webkit-animation-delay:.21s;animation-d
       </div>
     </details>
 
+    <details class="acc" id="acc-galeria">
+      <summary>GALERIA</summary>
+      <div class="acc-content">
+        <ul class="ep-list" role="list">
+        <li class="ep-item" data-gal="rbyMpAGYAFGvZFyF" data-num="1" data-title="Ensaio Pré-Casamento">
+          <button class="ep-link" type="button">
+            <div class="ep-thumb-wrap">
+              <div class="ep-thumb-ph gal-cover-ph"><svg viewBox="0 0 24 24" fill="white"><path d="M21 19V5a2 2 0 0 0-2-2H5a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2zM8.5 13.5l2.5 3 3.5-4.5 4.5 6H5l3.5-4.5z"/></svg></div>
+              <img class="ep-thumb-img" alt="Capa: Ensaio Pré-Casamento">
+              <div class="ep-play-ov" aria-hidden="true"><svg viewBox="0 0 24 24" fill="white"><path d="M21 19V5a2 2 0 0 0-2-2H5a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2zM8.5 13.5l2.5 3 3.5-4.5 4.5 6H5l3.5-4.5z"/></svg></div>
+            </div>
+            <div class="ep-info">
+              <p class="ep-num">1</p>
+              <p class="ep-title">Ensaio Pré-Casamento</p>
+              <p class="ep-meta">Galeria de fotos</p>
+            </div>
+          </button>
+        </li>
+        <li class="ep-item" data-gal="K26ThPcvFBKGQFML" data-num="2" data-title="Despedida de Solteiro">
+          <button class="ep-link" type="button">
+            <div class="ep-thumb-wrap">
+              <div class="ep-thumb-ph gal-cover-ph"><svg viewBox="0 0 24 24" fill="white"><path d="M21 19V5a2 2 0 0 0-2-2H5a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2zM8.5 13.5l2.5 3 3.5-4.5 4.5 6H5l3.5-4.5z"/></svg></div>
+              <img class="ep-thumb-img" alt="Capa: Despedida de Solteiro">
+              <div class="ep-play-ov" aria-hidden="true"><svg viewBox="0 0 24 24" fill="white"><path d="M21 19V5a2 2 0 0 0-2-2H5a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2zM8.5 13.5l2.5 3 3.5-4.5 4.5 6H5l3.5-4.5z"/></svg></div>
+            </div>
+            <div class="ep-info">
+              <p class="ep-num">2</p>
+              <p class="ep-title">Despedida de Solteiro</p>
+              <p class="ep-meta">Galeria de fotos</p>
+            </div>
+          </button>
+        </li>
+        <li class="ep-item" data-gal="Yagk4VA3Nz6LEjKc" data-num="3" data-title="Casamento">
+          <button class="ep-link" type="button">
+            <div class="ep-thumb-wrap">
+              <div class="ep-thumb-ph gal-cover-ph"><svg viewBox="0 0 24 24" fill="white"><path d="M21 19V5a2 2 0 0 0-2-2H5a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2zM8.5 13.5l2.5 3 3.5-4.5 4.5 6H5l3.5-4.5z"/></svg></div>
+              <img class="ep-thumb-img" alt="Capa: Casamento">
+              <div class="ep-play-ov" aria-hidden="true"><svg viewBox="0 0 24 24" fill="white"><path d="M21 19V5a2 2 0 0 0-2-2H5a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2zM8.5 13.5l2.5 3 3.5-4.5 4.5 6H5l3.5-4.5z"/></svg></div>
+            </div>
+            <div class="ep-info">
+              <p class="ep-num">3</p>
+              <p class="ep-title">Casamento</p>
+              <p class="ep-meta">Galeria de fotos</p>
+            </div>
+          </button>
+        </li>
+        </ul>
+      </div>
+    </details>
+
   </div>
 </main>
 
@@ -480,6 +686,47 @@ details.acc[open] .ep-item:nth-child(4){-webkit-animation-delay:.21s;animation-d
     </div>
   </div>
 </div>
+
+<!-- GALERIA — popup do álbum (mosaico) -->
+<div class="gal-modal" id="gal-modal" role="dialog" aria-modal="true" aria-labelledby="gal-title">
+  <div class="gal-panel">
+    <div class="gal-head">
+      <div class="gal-head-txt">
+        <p class="gal-kicker">Galeria · Fernanda <span class="amp-sm">&amp;</span> Tiago</p>
+        <h2 class="gal-title" id="gal-title">GALERIA</h2>
+        <p class="gal-count" id="gal-count">&nbsp;</p>
+      </div>
+      <button class="gal-close focusable" type="button" id="gal-close" aria-label="Fechar galeria">&#10005;</button>
+    </div>
+    <div class="gal-body" id="gal-body">
+      <div class="gal-state" id="gal-loading"><div class="spinner"></div><div class="loader-text">CARREGANDO FOTOS</div></div>
+      <div class="gal-state" id="gal-empty">
+        <div class="gal-state-title">EM BREVE</div>
+        <div class="gal-state-text">As fotos deste &aacute;lbum ainda est&atilde;o sendo adicionadas. Volte mais tarde.</div>
+      </div>
+      <div class="gal-state" id="gal-error">
+        <div class="modal-error-icon">&#9888;</div>
+        <div class="gal-state-title">FOTOS INDISPON&Iacute;VEIS</div>
+        <div class="gal-state-text">N&atilde;o foi poss&iacute;vel carregar as fotos agora. Verifique sua conex&atilde;o ou abra a galeria original.</div>
+        <a class="gal-btn focusable" id="gal-ext" href="#" target="_blank" rel="noopener">Abrir galeria original</a>
+      </div>
+      <div class="gal-grid" id="gal-grid"></div>
+    </div>
+  </div>
+</div>
+
+<!-- GALERIA — foto em tela cheia -->
+<div class="gv" id="gv" role="dialog" aria-modal="true" aria-label="Foto em tela cheia">
+  <div class="gv-bar">
+    <p class="gv-info"><b id="gv-album"></b><span id="gv-pos"></span></p>
+    <button class="gv-close focusable" type="button" id="gv-close" aria-label="Fechar foto">&#10005;</button>
+  </div>
+  <div class="spinner"></div>
+  <div class="gv-stage" id="gv-stage"><img class="gv-img" id="gv-img" alt=""></div>
+  <button class="gv-nav gv-prev focusable" type="button" id="gv-prev" aria-label="Foto anterior">&lsaquo;</button>
+  <button class="gv-nav gv-next focusable" type="button" id="gv-next" aria-label="Pr&oacute;xima foto">&rsaquo;</button>
+</div>
+
 
 <script>
 /* ═══ YouTube IFrame API — Smart TV compatible ══════════════════════════════
@@ -887,6 +1134,281 @@ if ('serviceWorker' in navigator) {
   }
   ['pointerdown','touchend','keydown'].forEach(function(ev){
     document.addEventListener(ev, goFullscreen, true);
+  });
+})();
+</script>
+
+<script>
+/* ═══ GALERIA — fotos ao vivo da plataforma do casal (WedUploader) ══════════
+   A lista de fotos é buscada a cada abertura do álbum, então tudo o que o
+   casal adicionar ou remover na plataforma aparece aqui automaticamente.
+   O WedUploader não libera leitura direta por outros sites (CORS), por isso
+   a busca passa pelo Worker gratuito da Cloudflare "cinegraphya-galeria" (galeria.cinegraphya.com.br).
+   ══════════════════════════════════════════════════════════════════════════ */
+var GALERIA_API = 'https://galeria.cinegraphya.com.br/?id={id}&pageToken={tok}';
+var GALERIA_LINK = 'https://weduploader.com/upload/';
+
+(function(){
+  var cache = {};            // id -> {at, files}
+  var FRESH_MS = 90 * 1000;  // reaproveita a lista só se tiver menos de 90 s
+  var cur = { id:null, title:'', files:[], idx:0 };
+  var skipPop = 0;
+
+  var galM   = document.getElementById('gal-modal');
+  var grid   = document.getElementById('gal-grid');
+  var body   = document.getElementById('gal-body');
+  var gTitle = document.getElementById('gal-title');
+  var gCount = document.getElementById('gal-count');
+  var stLoad = document.getElementById('gal-loading');
+  var stEmpty= document.getElementById('gal-empty');
+  var stErr  = document.getElementById('gal-error');
+  var extA   = document.getElementById('gal-ext');
+  var gv     = document.getElementById('gv');
+  var gvImg  = document.getElementById('gv-img');
+  var gvPos  = document.getElementById('gv-pos');
+  var gvAlb  = document.getElementById('gv-album');
+  var gvPrev = document.getElementById('gv-prev');
+  var gvNext = document.getElementById('gv-next');
+  var gvStage= document.getElementById('gv-stage');
+  if (!galM || !gv) return;
+
+  function apiUrl(id, tok){
+    return GALERIA_API.replace('{id}', encodeURIComponent(id)).replace('{tok}', encodeURIComponent(tok || ''));
+  }
+  function apiReady(){ return GALERIA_API && GALERIA_API.indexOf('SUBDOMINIO') < 0; }
+
+  function getJSON(url, ok, fail){
+    var x = new XMLHttpRequest(), done = false;
+    var t = setTimeout(function(){ if(!done){ done = true; try{x.abort();}catch(e){} fail(); } }, 20000);
+    x.onreadystatechange = function(){
+      if (x.readyState !== 4 || done) return;
+      done = true; clearTimeout(t);
+      if (x.status >= 200 && x.status < 300) {
+        try { ok(JSON.parse(x.responseText)); } catch(e) { fail(); }
+      } else { fail(); }
+    };
+    try { x.open('GET', url, true); x.send(); } catch(e) { done = true; clearTimeout(t); fail(); }
+  }
+
+  function natCmp(a, b){
+    try { return a.n.localeCompare(b.n, 'pt-BR', { numeric:true, sensitivity:'base' }); }
+    catch(e){ return a.n < b.n ? -1 : a.n > b.n ? 1 : 0; }
+  }
+
+  function loadAlbum(id, cb){
+    if (!apiReady()) { cb(null); return; }
+    var c = cache[id];
+    if (c && (Date.now() - c.at) < FRESH_MS) { cb(c.files); return; }
+    var files = [], pages = 0;
+    (function page(tok){
+      getJSON(apiUrl(id, tok), function(j){
+        (j.files || []).forEach(function(f){
+          if (!f || !f.thumbnailLink || !/^image\//.test(f.mimeType || '')) return;
+          var m = f.imageMediaMetadata || {}, w = m.width || 3, h = m.height || 2;
+          if (m.rotation === 1 || m.rotation === 3 || m.rotation === 90 || m.rotation === 270) { var s = w; w = h; h = s; }
+          files.push({ n: f.name || '', b: f.thumbnailLink.replace(/=[a-z]\d+[^\/]*$/i, ''), r: w / h });
+        });
+        pages++;
+        if (j.nextPageToken && pages < 40) { page(j.nextPageToken); return; }
+        files.sort(natCmp);
+        cache[id] = { at: Date.now(), files: files };
+        cb(files);
+      }, function(){ cb(null); });
+    })('');
+  }
+
+  function li(id){ return document.querySelector('.ep-item[data-gal="' + id + '"]'); }
+  function plural(n){ return n === 1 ? '1 foto' : n + ' fotos'; }
+
+  function paintCover(id, files){
+    var item = li(id); if (!item || !files) return;
+    var meta = item.querySelector('.ep-meta');
+    if (meta) meta.textContent = files.length ? plural(files.length) : 'Fotos em breve';
+    var img = item.querySelector('.ep-thumb-img');
+    if (img && files.length) {
+      var src = files[0].b + '=w480';
+      if (img.getAttribute('src') !== src) {
+        img.onload = function(){ img.classList.add('ok'); };
+        img.onerror = function(){ img.classList.remove('ok'); };
+        img.src = src;
+      }
+    }
+  }
+
+  /* Capas e contagem: buscadas quando a aba GALERIA é aberta */
+  var covered = false;
+  function preloadCovers(){
+    if (covered) return; covered = true;
+    document.querySelectorAll('.ep-item[data-gal]').forEach(function(item){
+      var id = item.getAttribute('data-gal');
+      loadAlbum(id, function(files){ paintCover(id, files); });
+    });
+  }
+  var acc = document.getElementById('acc-galeria');
+  if (acc) {
+    var sum = acc.querySelector('summary');
+    if (sum) sum.addEventListener('click', preloadCovers);
+    if (acc.hasAttribute('open')) preloadCovers();
+  }
+
+  function lockScroll(on){
+    document.body.style.overflow = on ? 'hidden' : '';
+    document.documentElement.style.overflow = on ? 'hidden' : '';
+  }
+  function showState(el){
+    [stLoad, stEmpty, stErr].forEach(function(s){ s.classList.toggle('show', s === el); });
+  }
+
+  function thumbH(){
+    var row = parseFloat(getComputedStyle(grid).getPropertyValue('--row')) || 210;
+    var px = row * (window.devicePixelRatio || 1);
+    return Math.min(720, Math.ceil(px / 80) * 80);
+  }
+
+  function renderGrid(files){
+    var th = thumbH(), html = [];
+    files.forEach(function(f, i){
+      var r = Math.max(.3, Math.min(f.r || 1.5, 4));
+      var d = i < 36 ? (i * 0.025).toFixed(3) : '0';
+      html.push('<button type="button" class="gal-it focusable" data-i="' + i + '" aria-label="Foto ' + (i + 1) + '"'
+        + ' style="width:calc(var(--row) * ' + r.toFixed(4) + ');-webkit-flex-grow:' + (r * 100).toFixed(1) + ';flex-grow:' + (r * 100).toFixed(1)
+        + ';-webkit-animation-delay:' + d + 's;animation-delay:' + d + 's">'
+        + '<i style="padding-bottom:' + (100 / r).toFixed(3) + '%"></i>'
+        + '<img loading="lazy" decoding="async" alt="" src="' + f.b + '=h' + th + '" onload="this.classList.add(\'ok\')"></button>');
+    });
+    grid.innerHTML = html.join('');
+  }
+
+  function fillAlbum(id, files){
+    if (cur.id !== id) return;
+    if (!files) { grid.innerHTML = ''; gCount.innerHTML = '&nbsp;'; showState(stErr); return; }
+    cur.files = files;
+    paintCover(id, files);
+    gCount.textContent = files.length ? plural(files.length) : '';
+    if (!files.length) { grid.innerHTML = ''; showState(stEmpty); return; }
+    showState(null);
+    renderGrid(files);
+  }
+
+  window.openGallery = function(id, title){
+    cur.id = id; cur.title = title || 'Galeria'; cur.files = [];
+    gTitle.textContent = cur.title.toUpperCase();
+    gCount.innerHTML = '&nbsp;';
+    extA.href = GALERIA_LINK + id;
+    grid.innerHTML = '';
+    body.scrollTop = 0;
+    showState(stLoad);
+    galM.classList.add('open');
+    lockScroll(true);
+    try { history.pushState({ cgGal: true }, ''); } catch(e) {}
+    setTimeout(function(){ try { document.getElementById('gal-close').focus({ preventScroll:true }); } catch(e){} }, 60);
+    var c = cache[id];
+    if (c && (Date.now() - c.at) < FRESH_MS) { fillAlbum(id, c.files); return; }
+    loadAlbum(id, function(files){ fillAlbum(id, files); });
+  };
+
+  function closeGallery(fromPop){
+    if (!galM.classList.contains('open')) return;
+    if (gv.classList.contains('open')) closeViewer(true);
+    galM.classList.remove('open');
+    lockScroll(false);
+    var id = cur.id;
+    setTimeout(function(){ if (!galM.classList.contains('open') && cur.id === id) grid.innerHTML = ''; }, 320);
+    if (!fromPop && history.state && history.state.cgGal) { skipPop++; try { history.back(); } catch(e){ skipPop--; } }
+  }
+  window.closeGallery = function(){ closeGallery(false); };
+
+  /* ── Foto em tela cheia ── */
+  function fullSize(){
+    var px = Math.max(window.innerWidth, window.innerHeight) * (window.devicePixelRatio || 1);
+    return Math.min(2560, Math.ceil(px / 256) * 256);
+  }
+  function preload(i){ if (i >= 0 && i < cur.files.length) { var im = new Image(); im.src = cur.files[i].b + '=s' + fullSize(); } }
+
+  function showPhoto(i){
+    var n = cur.files.length; if (!n) return;
+    cur.idx = Math.max(0, Math.min(i, n - 1));
+    var f = cur.files[cur.idx], src = f.b + '=s' + fullSize();
+    gvPos.textContent = (cur.idx + 1) + ' / ' + n;
+    gvPrev.disabled = cur.idx === 0;
+    gvNext.disabled = cur.idx === n - 1;
+    gvImg.classList.remove('ok');
+    gv.classList.add('loading');
+    var token = src;
+    gvImg.onload = function(){ if (gvImg.getAttribute('data-src') !== token) return; gv.classList.remove('loading'); gvImg.classList.add('ok'); };
+    gvImg.onerror = function(){ gv.classList.remove('loading'); };
+    gvImg.setAttribute('data-src', token);
+    gvImg.src = src;
+    preload(cur.idx + 1); preload(cur.idx - 1);
+  }
+
+  function openViewer(i){
+    gvAlb.textContent = cur.title.toUpperCase();
+    galM.classList.add('dim');
+    gv.classList.add('open');
+    showPhoto(i);
+    try { history.pushState({ cgGv: true }, ''); } catch(e) {}
+    setTimeout(function(){ try { document.getElementById('gv-close').focus({ preventScroll:true }); } catch(e){} }, 60);
+  }
+  function closeViewer(fromPop){
+    if (!gv.classList.contains('open')) return;
+    gv.classList.remove('open', 'loading');
+    galM.classList.remove('dim');
+    setTimeout(function(){ if (!gv.classList.contains('open')) { gvImg.removeAttribute('src'); gvImg.classList.remove('ok'); } }, 280);
+    var btn = grid.querySelector('.gal-it[data-i="' + cur.idx + '"]');
+    if (btn) { try { btn.focus({ preventScroll:true }); } catch(e){} try { btn.scrollIntoView({ block:'nearest' }); } catch(e){} }
+    if (!fromPop && history.state && history.state.cgGv) { skipPop++; try { history.back(); } catch(e){ skipPop--; } }
+  }
+
+  /* ── Eventos ── */
+  document.querySelectorAll('.ep-item[data-gal]').forEach(function(item){
+    var btn = item.querySelector('.ep-link'); if (!btn) return;
+    btn.addEventListener('click', function(e){
+      e.preventDefault(); e.stopPropagation();
+      openGallery(item.getAttribute('data-gal'), item.getAttribute('data-title'));
+    });
+  });
+  document.getElementById('gal-close').addEventListener('click', function(){ closeGallery(false); });
+  galM.addEventListener('click', function(e){ if (e.target === galM) closeGallery(false); });
+  grid.addEventListener('click', function(e){
+    var b = e.target.closest ? e.target.closest('.gal-it') : null;
+    if (b) openViewer(parseInt(b.getAttribute('data-i'), 10) || 0);
+  });
+  document.getElementById('gv-close').addEventListener('click', function(e){ e.stopPropagation(); closeViewer(false); });
+  gvPrev.addEventListener('click', function(e){ e.stopPropagation(); showPhoto(cur.idx - 1); });
+  gvNext.addEventListener('click', function(e){ e.stopPropagation(); showPhoto(cur.idx + 1); });
+  gvStage.addEventListener('click', function(e){ if (e.target === gvStage) closeViewer(false); });
+
+  /* Deslizar para trocar de foto (celular/tablet) */
+  var tx = null, ty = 0;
+  gv.addEventListener('touchstart', function(e){
+    if (e.touches.length !== 1) { tx = null; return; }
+    tx = e.touches[0].clientX; ty = e.touches[0].clientY;
+  }, { passive:true });
+  gv.addEventListener('touchend', function(e){
+    if (tx === null) return;
+    var t = e.changedTouches[0], dx = t.clientX - tx, dy = t.clientY - ty; tx = null;
+    if (Math.abs(dx) > 50 && Math.abs(dx) > Math.abs(dy) * 1.4) showPhoto(cur.idx + (dx < 0 ? 1 : -1));
+  }, { passive:true });
+
+  /* Teclado / controle remoto da TV */
+  document.addEventListener('keydown', function(e){
+    var k = e.keyCode || e.which;
+    var back = [27, 461, 10009].indexOf(k) > -1 || e.key === 'Escape' || e.key === 'Back';
+    if (gv.classList.contains('open')) {
+      if (back) { e.preventDefault(); closeViewer(false); }
+      else if (k === 37 || e.key === 'ArrowLeft')  { e.preventDefault(); showPhoto(cur.idx - 1); }
+      else if (k === 39 || e.key === 'ArrowRight') { e.preventDefault(); showPhoto(cur.idx + 1); }
+    } else if (galM.classList.contains('open') && back) {
+      e.preventDefault(); closeGallery(false);
+    }
+  });
+
+  /* Botão voltar do Android/navegador fecha a camada de cima */
+  window.addEventListener('popstate', function(){
+    if (skipPop > 0) { skipPop--; return; }
+    if (gv.classList.contains('open')) closeViewer(true);
+    else if (galM.classList.contains('open')) closeGallery(true);
   });
 })();
 </script>
