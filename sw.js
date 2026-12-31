@@ -5,7 +5,7 @@
    ═══════════════════════════════════════════════════════════════════ */
 
 const PREFIX      = 'cinegraphya-ft-';
-const CACHE_NAME  = PREFIX + 'v3';
+const CACHE_NAME  = PREFIX + 'v4';
 const CACHE_FONTS = PREFIX + 'fonts-v1';
 
 const PRECACHE = [

@@ -403,6 +403,15 @@ details.acc[open] .ep-item:nth-child(4){-webkit-animation-delay:.21s;animation-d
 .gal-it::after{content:'';position:absolute;inset:0;background:rgba(0,0,0,0);-webkit-transition:background .2s;transition:background .2s;pointer-events:none;}
 .gal-it:hover img,.gal-it:focus img{-webkit-transform:scale(1.04);transform:scale(1.04);}
 .gal-it:hover::after{background:rgba(0,0,0,.12);}
+/* Vídeos dentro dos álbuns */
+.gal-play{
+  position:absolute;top:50%;left:50%;width:56px;height:56px;margin:-28px 0 0 -28px;z-index:2;border-radius:50%;
+  display:-webkit-flex;display:flex;-webkit-align-items:center;align-items:center;-webkit-justify-content:center;justify-content:center;
+  background:rgba(0,0,0,.55);border:2px solid rgba(255,255,255,.9);pointer-events:none;
+  -webkit-transition:background .2s,border-color .2s;transition:background .2s,border-color .2s;
+}
+.gal-play svg{width:26px;height:26px;margin-left:3px;}
+.gal-it:hover .gal-play,.gal-it:focus .gal-play{background:var(--red);border-color:var(--red);}
 .gal-it:focus{outline:3px solid var(--red);outline-offset:-3px;}
 
 .gal-state{
@@ -442,6 +451,9 @@ details.acc[open] .ep-item:nth-child(4){-webkit-animation-delay:.21s;animation-d
   box-shadow:0 20px 60px rgba(0,0,0,.6);
 }
 .gv-img.ok{opacity:1;-webkit-transform:none;transform:none;}
+.gv-video{display:block;width:100%;height:100%;border:none;background:#000;position:relative;z-index:2;}
+.gv.is-video .gv-img{display:none;}
+.gv.is-video .gv-stage{padding-left:60px;padding-right:60px;padding-bottom:16px;}
 .gv-bar{
   position:absolute;top:0;left:0;right:0;height:var(--nav-h);z-index:3;
   display:-webkit-flex;display:flex;-webkit-align-items:center;align-items:center;
@@ -655,6 +667,34 @@ details.acc[open] .ep-item:nth-child(4){-webkit-animation-delay:.21s;animation-d
             <div class="ep-info">
               <p class="ep-num">3</p>
               <p class="ep-title">Casamento</p>
+              <p class="ep-meta">Galeria de fotos</p>
+            </div>
+          </button>
+        </li>
+        <li class="ep-item" data-gal="6tIf76fNw3LofF1l" data-num="4" data-title="Dia Seguinte">
+          <button class="ep-link" type="button">
+            <div class="ep-thumb-wrap">
+              <div class="ep-thumb-ph gal-cover-ph"><svg viewBox="0 0 24 24" fill="white"><path d="M21 19V5a2 2 0 0 0-2-2H5a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2zM8.5 13.5l2.5 3 3.5-4.5 4.5 6H5l3.5-4.5z"/></svg></div>
+              <img class="ep-thumb-img" alt="Capa: Dia Seguinte">
+              <div class="ep-play-ov" aria-hidden="true"><svg viewBox="0 0 24 24" fill="white"><path d="M21 19V5a2 2 0 0 0-2-2H5a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2zM8.5 13.5l2.5 3 3.5-4.5 4.5 6H5l3.5-4.5z"/></svg></div>
+            </div>
+            <div class="ep-info">
+              <p class="ep-num">4</p>
+              <p class="ep-title">Dia Seguinte</p>
+              <p class="ep-meta">Galeria de fotos e vídeos</p>
+            </div>
+          </button>
+        </li>
+        <li class="ep-item" data-gal="s91dmyalCEn5bqih" data-num="5" data-title="Decoração">
+          <button class="ep-link" type="button">
+            <div class="ep-thumb-wrap">
+              <div class="ep-thumb-ph gal-cover-ph"><svg viewBox="0 0 24 24" fill="white"><path d="M21 19V5a2 2 0 0 0-2-2H5a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2zM8.5 13.5l2.5 3 3.5-4.5 4.5 6H5l3.5-4.5z"/></svg></div>
+              <img class="ep-thumb-img" alt="Capa: Decoração">
+              <div class="ep-play-ov" aria-hidden="true"><svg viewBox="0 0 24 24" fill="white"><path d="M21 19V5a2 2 0 0 0-2-2H5a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2zM8.5 13.5l2.5 3 3.5-4.5 4.5 6H5l3.5-4.5z"/></svg></div>
+            </div>
+            <div class="ep-info">
+              <p class="ep-num">5</p>
+              <p class="ep-title">Decoração</p>
               <p class="ep-meta">Galeria de fotos</p>
             </div>
           </button>
@@ -1147,6 +1187,12 @@ if ('serviceWorker' in navigator) {
    ══════════════════════════════════════════════════════════════════════════ */
 var GALERIA_API = 'https://galeria.cinegraphya.com.br/?id={id}&pageToken={tok}';
 var GALERIA_LINK = 'https://weduploader.com/upload/';
+/* Vídeos dos álbuns: o Worker não devolve o ID do arquivo no Google Drive, então
+   cada vídeo é cadastrado aqui (álbum/nome do arquivo). Se o Worker passar a enviar
+   "id", ele é usado direto. Vídeo sem ID abre na galeria original. r = largura/altura. */
+var GALERIA_VIDEOS = {
+  '6tIf76fNw3LofF1l/bal o dia seguinte.mp4': { id: '1mX7qpRWvxeTML0C4N4UEiITJFwsOz4b9', r: 1080 / 1920 }
+};
 
 (function(){
   var cache = {};            // id -> {at, files}
@@ -1203,7 +1249,14 @@ var GALERIA_LINK = 'https://weduploader.com/upload/';
     (function page(tok){
       getJSON(apiUrl(id, tok), function(j){
         (j.files || []).forEach(function(f){
-          if (!f || !f.thumbnailLink || !/^image\//.test(f.mimeType || '')) return;
+          if (!f || !f.thumbnailLink) return;
+          if (/^video\//.test(f.mimeType || '')) {
+            var k = GALERIA_VIDEOS[id + '/' + f.name] || {}, vm = f.videoMediaMetadata || {};
+            files.push({ n: f.name || '', b: f.thumbnailLink.replace(/=[a-z]\d+[^\/]*$/i, ''), v: true, vid: f.id || k.id || '',
+              r: (vm.width && vm.height) ? vm.width / vm.height : (k.r || 16 / 9) });
+            return;
+          }
+          if (!/^image\//.test(f.mimeType || '')) return;
           var m = f.imageMediaMetadata || {}, w = m.width || 3, h = m.height || 2;
           if (m.rotation === 1 || m.rotation === 3 || m.rotation === 90 || m.rotation === 270) { var s = w; w = h; h = s; }
           files.push({ n: f.name || '', b: f.thumbnailLink.replace(/=[a-z]\d+[^\/]*$/i, ''), r: w / h });
@@ -1218,12 +1271,17 @@ var GALERIA_LINK = 'https://weduploader.com/upload/';
   }
 
   function li(id){ return document.querySelector('.ep-item[data-gal="' + id + '"]'); }
-  function plural(n){ return n === 1 ? '1 foto' : n + ' fotos'; }
+  function plural(files){
+    var v = files.filter(function(f){ return f.v; }).length, p = files.length - v, out = [];
+    if (p) out.push(p === 1 ? '1 foto' : p + ' fotos');
+    if (v) out.push(v === 1 ? '1 vídeo' : v + ' vídeos');
+    return out.join(' · ');
+  }
 
   function paintCover(id, files){
     var item = li(id); if (!item || !files) return;
     var meta = item.querySelector('.ep-meta');
-    if (meta) meta.textContent = files.length ? plural(files.length) : 'Fotos em breve';
+    if (meta) meta.textContent = files.length ? plural(files) : 'Fotos em breve';
     var img = item.querySelector('.ep-thumb-img');
     if (img && files.length) {
       var src = files[0].b + '=w480';
@@ -1270,11 +1328,12 @@ var GALERIA_LINK = 'https://weduploader.com/upload/';
     files.forEach(function(f, i){
       var r = Math.max(.3, Math.min(f.r || 1.5, 4));
       var d = i < 36 ? (i * 0.025).toFixed(3) : '0';
-      html.push('<button type="button" class="gal-it focusable" data-i="' + i + '" aria-label="Foto ' + (i + 1) + '"'
+      html.push('<button type="button" class="gal-it focusable" data-i="' + i + '" aria-label="' + (f.v ? 'Vídeo ' : 'Foto ') + (i + 1) + '"'
         + ' style="width:calc(var(--row) * ' + r.toFixed(4) + ');-webkit-flex-grow:' + (r * 100).toFixed(1) + ';flex-grow:' + (r * 100).toFixed(1)
         + ';-webkit-animation-delay:' + d + 's;animation-delay:' + d + 's">'
         + '<i style="padding-bottom:' + (100 / r).toFixed(3) + '%"></i>'
-        + '<img loading="lazy" decoding="async" alt="" src="' + f.b + '=h' + th + '" onload="this.classList.add(\'ok\')"></button>');
+        + '<img loading="lazy" decoding="async" alt="" src="' + f.b + '=h' + th + '" onload="this.classList.add(\'ok\')">'
+        + (f.v ? '<span class="gal-play" aria-hidden="true"><svg viewBox="0 0 24 24" fill="white"><path d="M8 5v14l11-7z"/></svg></span>' : '') + '</button>');
     });
     grid.innerHTML = html.join('');
   }
@@ -1284,7 +1343,7 @@ var GALERIA_LINK = 'https://weduploader.com/upload/';
     if (!files) { grid.innerHTML = ''; gCount.innerHTML = '&nbsp;'; showState(stErr); return; }
     cur.files = files;
     paintCover(id, files);
-    gCount.textContent = files.length ? plural(files.length) : '';
+    gCount.textContent = files.length ? plural(files) : '';
     if (!files.length) { grid.innerHTML = ''; showState(stEmpty); return; }
     showState(null);
     renderGrid(files);
@@ -1323,7 +1382,25 @@ var GALERIA_LINK = 'https://weduploader.com/upload/';
     var px = Math.max(window.innerWidth, window.innerHeight) * (window.devicePixelRatio || 1);
     return Math.min(2560, Math.ceil(px / 256) * 256);
   }
-  function preload(i){ if (i >= 0 && i < cur.files.length) { var im = new Image(); im.src = cur.files[i].b + '=s' + fullSize(); } }
+  function preload(i){ if (i >= 0 && i < cur.files.length && !cur.files[i].v) { var im = new Image(); im.src = cur.files[i].b + '=s' + fullSize(); } }
+
+  /* Vídeo do álbum: player do Google Drive (o mesmo usado na galeria original) */
+  function clearVideo(){
+    var old = document.getElementById('gv-video');
+    if (old) old.parentNode.removeChild(old);
+    gv.classList.remove('is-video');
+  }
+  function showVideo(f){
+    gvImg.removeAttribute('data-src'); gvImg.removeAttribute('src');
+    gv.classList.add('is-video', 'loading');
+    var fr = document.createElement('iframe');
+    fr.id = 'gv-video'; fr.className = 'gv-video'; fr.title = 'Vídeo: ' + cur.title;
+    fr.setAttribute('allow', 'autoplay; fullscreen; encrypted-media; picture-in-picture');
+    fr.setAttribute('allowfullscreen', '');
+    fr.onload = function(){ gv.classList.remove('loading'); };
+    fr.src = 'https://drive.google.com/file/d/' + encodeURIComponent(f.vid) + '/preview';
+    gvStage.appendChild(fr);
+  }
 
   function showPhoto(i){
     var n = cur.files.length; if (!n) return;
@@ -1333,6 +1410,8 @@ var GALERIA_LINK = 'https://weduploader.com/upload/';
     gvPrev.disabled = cur.idx === 0;
     gvNext.disabled = cur.idx === n - 1;
     gvImg.classList.remove('ok');
+    clearVideo();
+    if (f.v && f.vid) { showVideo(f); preload(cur.idx + 1); preload(cur.idx - 1); return; }
     gv.classList.add('loading');
     var token = src;
     gvImg.onload = function(){ if (gvImg.getAttribute('data-src') !== token) return; gv.classList.remove('loading'); gvImg.classList.add('ok'); };
@@ -1353,6 +1432,7 @@ var GALERIA_LINK = 'https://weduploader.com/upload/';
   function closeViewer(fromPop){
     if (!gv.classList.contains('open')) return;
     gv.classList.remove('open', 'loading');
+    clearVideo();
     galM.classList.remove('dim');
     setTimeout(function(){ if (!gv.classList.contains('open')) { gvImg.removeAttribute('src'); gvImg.classList.remove('ok'); } }, 280);
     var btn = grid.querySelector('.gal-it[data-i="' + cur.idx + '"]');
@@ -1372,7 +1452,10 @@ var GALERIA_LINK = 'https://weduploader.com/upload/';
   galM.addEventListener('click', function(e){ if (e.target === galM) closeGallery(false); });
   grid.addEventListener('click', function(e){
     var b = e.target.closest ? e.target.closest('.gal-it') : null;
-    if (b) openViewer(parseInt(b.getAttribute('data-i'), 10) || 0);
+    if (!b) return;
+    var i = parseInt(b.getAttribute('data-i'), 10) || 0, f = cur.files[i];
+    if (f && f.v && !f.vid) { window.open(GALERIA_LINK + cur.id, '_blank', 'noopener'); return; }
+    openViewer(i);
   });
   document.getElementById('gv-close').addEventListener('click', function(e){ e.stopPropagation(); closeViewer(false); });
   gvPrev.addEventListener('click', function(e){ e.stopPropagation(); showPhoto(cur.idx - 1); });
